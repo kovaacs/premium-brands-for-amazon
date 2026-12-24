@@ -1,0 +1,5 @@
+node_modules/
+web-ext-artifacts/
+xcuserdata/
+.DS_Store
+.amo-upload-uuid

@@ -1,0 +1,36 @@
+name: Something isn't working
+description: The filter isn't turned on, won't turn off, or something looks wrong
+labels: [bug]
+body:
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 162
+    validations:
+      required: true
+  - type: input
+    id: search
+    attributes:
+      label: What did you search for on amazon.de?
+      placeholder: headphones
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: sidebar
+    attributes:
+      label: Is Premium Brands in Amazon's sidebar for this search?
+      options: ["Yes", "No", "Not sure"]
+    validations:
+      required: true
+  - type: input
+    id: rh
+    attributes:
+      label: The "rh=" part of the page address, if there is one
+      description: Please leave out the rest of the address and hide your name and delivery address in screenshots.

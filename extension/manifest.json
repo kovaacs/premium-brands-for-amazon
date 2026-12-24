@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Premium Brands for Amazon",
+  "version": "1.2.1",
+  "description": "Hides junk brands on amazon.de by turning on Amazon's own Premium Brands filter. Unofficial, not affiliated with Amazon.",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "host_permissions": ["https://www.amazon.de/*"],
+  "action": {
+    "default_title": "Premium Brands for Amazon",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.amazon.de/s*", "https://www.amazon.de/-/*/s*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "premium-brands-default@extensions.local",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

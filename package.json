@@ -1,0 +1,14 @@
+{
+  "name": "premium-brands-for-amazon",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "lint": "web-ext lint --source-dir extension --warnings-as-errors",
+    "build": "web-ext build --source-dir extension --overwrite-dest"
+  },
+  "devDependencies": {
+    "web-ext": "10.10.0"
+  }
+}
