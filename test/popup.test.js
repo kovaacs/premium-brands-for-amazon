@@ -16,6 +16,7 @@ async function openPopup({ allowed = false, grants = true, tabUrl } = {}) {
   vm.runInNewContext(read("popup.js"), {
     document: { getElementById: (id) => ({ status, allow: button })[id] },
     browser: {
+      runtime: { getManifest: () => JSON.parse(read("manifest.json")) },
       permissions: {
         contains: async () => allowed,
         request: async ({ origins }) => { requested.push(...origins); return grants; },
@@ -40,6 +41,20 @@ test("asks for a declared site, then reloads an open Amazon page", async () => {
   assert.deepEqual(popup.requested, JSON.parse(read("manifest.json")).host_permissions);
   assert.equal(popup.button.hidden, true);
   assert.deepEqual(popup.reloaded, [7]);
+});
+
+test("reloads an open page on every declared Amazon site", async () => {
+  for (const tabUrl of ["https://www.amazon.com/s?k=tv", "https://www.amazon.co.uk/-/en/s?k=tv"]) {
+    const popup = await openPopup({ tabUrl });
+    await popup.button.click();
+    assert.deepEqual(popup.reloaded, [7], tabUrl);
+  }
+});
+
+test("does not reload lookalike hosts", async () => {
+  const popup = await openPopup({ tabUrl: "https://www.amazon.com.example.org/s?k=tv" });
+  await popup.button.click();
+  assert.deepEqual(popup.reloaded, []);
 });
 
 test("does not reload other sites", async () => {

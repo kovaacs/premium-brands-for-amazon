@@ -17,7 +17,7 @@ const fakeElement = () => {
 const flatten = (element) => [element, ...element.children.flatMap(flatten)];
 
 // Loads one page in a tab and returns the URL it was redirected to, or null.
-// `links` are the sidebar links that appear while the page loads.
+// `links` are the sidebar links that appear while the page loads; an array appears all at once.
 function visit(url, options) {
   return load(url, options).redirect;
 }
@@ -54,8 +54,8 @@ function load(url, { links = [], tab = new Map() } = {}) {
       disconnect() { observing = false; }
     },
   });
-  for (const link of links) {
-    found.push({ href: new URL(link, BASE).href });
+  for (const batch of links) {
+    for (const link of [batch].flat()) found.push({ href: new URL(link, BASE).href });
     if (observing) onMutation();
   }
   onReady?.();
@@ -137,6 +137,30 @@ test("does nothing outside search pages", () => {
 test("manifest patterns contain no query string, which Safari never matches", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "../extension/manifest.json"), "utf8"));
   for (const pattern of manifest.content_scripts[0].matches) assert.ok(!pattern.includes("?"), pattern);
+});
+
+test("takes each site's own filter value from the sidebar link", () => {
+  const sites = {
+    "https://www.amazon.com": "p_n_g-101015887018111%3A204376014011",
+    "https://www.amazon.co.uk": "p_n_g-101015887018111%3A207300318031",
+    "https://www.amazon.es": "p_n_g-101015887018111%3A207300302031",
+  };
+  for (const [site, rh] of Object.entries(sites)) {
+    const link = `${site}/-/en/s?k=headphones&rh=${rh}`;
+    assert.equal(visit(`${site}/-/en/s?k=headphones`, { links: [link] }), link);
+    assert.ok(load(`${site}/s?k=tv&rh=${rh}`).button, site);
+  }
+});
+
+test("the button removes whatever value the site uses", () => {
+  const { button, assigned } = load("/s?k=tv&rh=n%3A123%2Cp_n_g-101015887018111%3A999");
+  button.click();
+  assert.deepEqual(assigned, [`${BASE}/s?k=tv&rh=n%3A123`]);
+});
+
+test("does nothing if the group offers more than one value", () => {
+  const both = ["/s?k=tv&rh=p_n_g-101015887018111%3A1", "/s?k=tv&rh=p_n_g-101015887018111%3A2"];
+  assert.equal(visit("/s?k=tv", { links: [both] }), null);
 });
 
 test("does nothing without a keyword", () => {

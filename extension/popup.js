@@ -1,11 +1,11 @@
 (() => {
   const api = globalThis.browser ?? globalThis.chrome;
-  const access = { origins: ["https://www.amazon.de/*"] };
+  const access = { origins: api.runtime.getManifest().host_permissions };
   const status = document.getElementById("status");
   const button = document.getElementById("allow");
 
   const showAllowed = () => {
-    status.textContent = "The Premium Brands filter is on for amazon.de.";
+    status.textContent = "The Premium Brands filter is on for Amazon.";
     button.hidden = true;
   };
 
@@ -17,7 +17,8 @@
     }
     showAllowed();
     const [tab] = await api.tabs.query({ active: true, currentWindow: true });
-    if (tab?.url?.startsWith("https://www.amazon.de/")) await api.tabs.reload(tab.id);
+    const onAmazon = access.origins.some((origin) => tab?.url?.startsWith(origin.slice(0, -1)));
+    if (onAmazon) await api.tabs.reload(tab.id);
   });
 
   api.permissions.contains(access).then((allowed) => allowed && showAllowed());

@@ -16,7 +16,7 @@ Then load the `extension` folder in your browser as described in the [README](RE
 ## How it works
 
 - `extension/content.js` runs on search pages. It finds Amazon's own Premium Brands link in the sidebar and follows it, once per search and tab. It also shows the label with the off button.
-- `extension/popup.html` and `popup.js` ask for access to amazon.de, which Safari doesn't do by itself.
+- `extension/popup.html` and `popup.js` ask for access to the Amazon sites, which Safari doesn't do by itself.
 - `safari/` is a small Mac app that wraps the files in `extension`.
 - `store/` holds the store texts and images.
 
@@ -29,23 +29,22 @@ Things that are easy to break:
 
 ## If the filter stops working
 
-Amazon may have changed its ID. Tick Premium Brands by hand, copy the `p_n_g-…:…` part of `rh` from the address, and update `FILTER` in `extension/content.js` and the IDs in `test/content.test.js`.
+Amazon may have renamed the filter group. Tick Premium Brands by hand and look at the `p_n_g-…:…` part of `rh` in the address. If the part before the `:` is no longer `p_n_g-101015887018111`, update `GROUP` in `extension/content.js` and the IDs in `test/content.test.js`. The value after the `:` differs from site to site and is taken from the page, so it needs no change.
 
 ## Other Amazon sites
 
-Only amazon.de works today, because it's the only site that has been tested. Pull requests for other sites are welcome if you can test them yourself:
+amazon.de, amazon.com, amazon.co.uk and amazon.es work today. Pull requests for other sites are welcome if you can test them yourself:
 
 1. Check that the site has a Premium Brands filter, or its local equivalent.
-2. Tick it and copy the `p_n_g-…:…` part of `rh` from the address. The ID may differ from amazon.de.
-3. Add the site's address to `matches` and `host_permissions` in `extension/manifest.json`, and to `extension/popup.js`.
-4. Make `extension/content.js` use the right ID for each site. It only knows one so far.
-5. Update the tests, and the texts that say amazon.de only, including the privacy policy.
-6. Try it on the real site: the filter turns on, **Show all results** turns it off, and a new search turns it on again. Say in the pull request which site and browsers you tested.
+2. Tick it and check that `rh` in the address starts with `p_n_g-101015887018111:`. If the site uses a different group, it needs more than this list.
+3. Add the site's address to `matches` and `host_permissions` in `extension/manifest.json`. The popup reads the sites from the manifest.
+4. Update the tests, and the texts that list the sites, including the privacy policy.
+5. Try it on the real site: the filter turns on, **Show all results** turns it off, and a new search turns it on again. Say in the pull request which site and browsers you tested.
 
 ## Pull requests
 
 - Add or update a test for any change in behaviour.
-- Say which browsers you tried it in on the real amazon.de. The tests only use simulated pages.
+- Say which browsers you tried it in on the real Amazon sites. The tests only use simulated pages.
 - To build the Safari app, pick your own team in Xcode, but leave that change out of your commit. The project file needs a recent Xcode; it was made with 27.3.
 
 ## Releasing (maintainer)
