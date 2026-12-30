@@ -73,7 +73,8 @@
   // Only follow Amazon's own sidebar link: forcing the filter where it isn't offered
   // (books, for example) hides nearly all results.
   const applyFilter = () => {
-    for (const link of document.querySelectorAll(`a[href*="${VALUE_ID}"]`)) {
+    const links = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll(`a[href*="${VALUE_ID}"]`));
+    for (const link of links) {
       const target = new URL(link.href);
       if (target.origin !== location.origin || !hasFilter(target)) continue;
       observer.disconnect();

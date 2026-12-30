@@ -5,10 +5,14 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test",
+    "typecheck": "tsc -p .",
     "lint": "web-ext lint --source-dir extension --warnings-as-errors",
     "build": "web-ext build --source-dir extension --overwrite-dest"
   },
   "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
     "web-ext": "10.10.0"
   }
 }

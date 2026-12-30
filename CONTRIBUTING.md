@@ -7,6 +7,7 @@ Bug reports, fixes and support for more Amazon sites are welcome. For anything b
 You need [Node.js](https://nodejs.org) 22 or newer.
 
     npm ci
+    npm run typecheck
     npm test
     npm run lint
 
@@ -51,7 +52,7 @@ Only amazon.de works today, because it's the only site that has been tested. Pul
 
 1. Raise `version` in `extension/manifest.json` and update the release notes in `store/firefox-listing.json`.
 2. Keep the texts in `store/listing.md` and `store/firefox-listing.json` the same.
-3. Run `npm test`, `npm run lint` and `npm run build`. The package is saved in `web-ext-artifacts`.
+3. Run `npm run typecheck`, `npm test`, `npm run lint` and `npm run build`. The package is saved in `web-ext-artifacts`.
 4. Submit it to each store. For Firefox, set `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, then run
    `npx web-ext sign --source-dir extension --channel listed --amo-metadata store/firefox-listing.json --approval-timeout 0`.
 5. To change only the Firefox listing, run `node store/update-firefox-listing.mjs` with the same two variables.
