@@ -1,11 +1,14 @@
 (() => {
-  // The "Premium Brands" filter on amazon.de, as it appears in the `rh` URL parameter.
-  const FILTER = "p_n_g-101015887018111:207300310031";
-  const VALUE_ID = FILTER.split(":")[1];
+  // The "Premium Brands" filter group, as it appears in the `rh` URL parameter. The value
+  // after the ":" differs per site (amazon.de: p_n_g-101015887018111:207300310031), so it is
+  // taken from Amazon's own sidebar link.
+  const GROUP = "p_n_g-101015887018111";
   const STORAGE_KEY = "premium-brands-last-search";
 
   const filters = (url) => (url.searchParams.get("rh") ?? "").split(",").filter(Boolean);
-  const hasFilter = (url) => filters(url).includes(FILTER);
+  const isPremium = (filter) => filter.startsWith(`${GROUP}:`);
+  const premiumFilter = (url) => filters(url).find(isPremium);
+  const hasFilter = (url) => Boolean(premiumFilter(url));
   const searchTerm = (url) => url.searchParams.get("k")?.trim().toLowerCase();
 
   const page = new URL(location.href);
@@ -17,7 +20,7 @@
 
   const showAllResults = () => {
     const url = new URL(location.href);
-    const rest = filters(url).filter((filter) => filter !== FILTER);
+    const rest = filters(url).filter((filter) => !isPremium(filter));
     if (rest.length) url.searchParams.set("rh", rest.join(","));
     else url.searchParams.delete("rh");
     // The page number and Amazon's tracking values belong to the filtered results.
@@ -72,16 +75,19 @@
 
   // Only follow Amazon's own sidebar link: forcing the filter where it isn't offered
   // (books, for example) hides nearly all results.
+  // If the group ever offers more than one value, it may no longer mean Premium Brands only,
+  // so do nothing rather than guess.
   const applyFilter = () => {
-    const links = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll(`a[href*="${VALUE_ID}"]`));
-    for (const link of links) {
-      const target = new URL(link.href);
-      if (target.origin !== location.origin || !hasFilter(target)) continue;
-      observer.disconnect();
-      sessionStorage.setItem(STORAGE_KEY, search);
-      location.replace(target.href);
-      return;
-    }
+    const links = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll(`a[href*="${GROUP}"]`));
+    const targets = [...links]
+      .map((link) => new URL(link.href))
+      .filter((target) => target.origin === location.origin && hasFilter(target));
+    const values = new Set(targets.map(premiumFilter));
+    if (!values.size) return;
+    observer.disconnect();
+    if (values.size > 1) return;
+    sessionStorage.setItem(STORAGE_KEY, search);
+    location.replace(targets[0].href);
   };
 
   const observer = new MutationObserver(applyFilter);

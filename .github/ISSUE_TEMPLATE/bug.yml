@@ -12,8 +12,8 @@ body:
   - type: input
     id: search
     attributes:
-      label: What did you search for on amazon.de?
-      placeholder: headphones
+      label: Which Amazon site, and what did you search for?
+      placeholder: amazon.de, headphones
     validations:
       required: true
   - type: textarea

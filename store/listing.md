@@ -4,11 +4,11 @@
 
 **Name:** Premium Brands for Amazon
 
-**Summary:** Hides junk brands on amazon.de by turning on Amazon's own Premium Brands filter. Unofficial, not affiliated with Amazon.
+**Summary:** Hides junk brands on Amazon .de, .com, .co.uk and .es with its own Premium Brands filter. Unofficial, not affiliated with Amazon.
 
 **Description:**
 
-Hides the junk brands when you search on amazon.de.
+Hides the junk brands when you search on amazon.de, amazon.com, amazon.co.uk or amazon.es.
 
 Amazon's search results are full of no-name brands you've never heard of. Amazon has its own filter against that, "Premium Brands", but you have to tick it again for every search. This extension ticks it for you.
 
@@ -18,9 +18,9 @@ Amazon's search results are full of no-name brands you've never heard of. Amazon
 
 It can be too strict: Amazon decides what counts as a premium brand, not this extension, so good smaller brands may disappear too. One click shows all results again.
 
-Works only on amazon.de, in any display language. Other Amazon sites could be supported if someone tests them and sends a pull request on GitHub.
+Works on amazon.de, amazon.com, amazon.co.uk and amazon.es, in any display language. Other Amazon sites could be supported if someone tests them and sends a pull request on GitHub.
 
-It collects no data and only has access to amazon.de. The source code is open: https://github.com/kovaacs/premium-brands-for-amazon
+It collects no data and only has access to these four Amazon sites. The source code is open: https://github.com/kovaacs/premium-brands-for-amazon
 
 This is an unofficial project. It is not affiliated with, endorsed by or sponsored by Amazon.
 
@@ -34,9 +34,9 @@ This is an unofficial project. It is not affiliated with, endorsed by or sponsor
 
 **Images:** icon `extension/icon-128.png`, small promo tile `store/chrome-promo-440x280.png`, screenshot `store/screenshot-1280x800.png`.
 
-**Single purpose:** Turns on Amazon's Premium Brands search filter by default on amazon.de.
+**Single purpose:** Turns on Amazon's Premium Brands search filter by default on amazon.de, amazon.com, amazon.co.uk and amazon.es.
 
-**Host permission reason:** The extension runs on amazon.de search pages to find Amazon's own Premium Brands filter link and open it, and to show a label with an off button while the filter is on. It needs no access to any other site.
+**Host permission reason:** The extension runs on amazon.de, amazon.com, amazon.co.uk and amazon.es search pages to find Amazon's own Premium Brands filter link and open it, and to show a label with an off button while the filter is on. It needs no access to any other site.
 
 **Remote code:** No.
 
@@ -48,4 +48,4 @@ This is an unofficial project. It is not affiliated with, endorsed by or sponsor
 
 **Source code needed:** No. The code is not minified or generated.
 
-**Notes for reviewers:** To test, search for "headphones" on https://www.amazon.de. The page reloads with Premium Brands ticked in the sidebar. A label in the bottom left corner says the filter is on. Click "Show all results" there, and it stays off for that search.
+**Notes for reviewers:** To test, search for "headphones" on https://www.amazon.de, https://www.amazon.com, https://www.amazon.co.uk or https://www.amazon.es. The page reloads with Premium Brands ticked in the sidebar. A label in the bottom left corner says the filter is on. Click "Show all results" there, and it stays off for that search.
