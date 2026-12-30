@@ -7,6 +7,7 @@ const vm = require("node:vm");
 const read = (file) => fs.readFileSync(path.join(__dirname, "../extension", file), "utf8");
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
+/** @param {{ allowed?: boolean, grants?: boolean, tabUrl?: string }} [options] */
 async function openPopup({ allowed = false, grants = true, tabUrl } = {}) {
   const status = { textContent: "" };
   const button = { hidden: false, addEventListener: (_type, fn) => { button.click = fn; } };
