@@ -1,5 +1,12 @@
 # Premium Brands for Amazon
 
+[![Test](https://github.com/kovaacs/premium-brands-for-amazon/actions/workflows/test.yml/badge.svg)](https://github.com/kovaacs/premium-brands-for-amazon/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
+![Chrome](https://img.shields.io/badge/Chrome-supported-4285F4?logo=googlechrome&logoColor=white)
+![Firefox](https://img.shields.io/badge/Firefox-supported-FF7139?logo=firefoxbrowser&logoColor=white)
+![Safari](https://img.shields.io/badge/Safari-supported-006CFF?logo=safari&logoColor=white)
+
 Hides the junk brands when you search on amazon.de, amazon.com, amazon.co.uk or amazon.es. For Chrome, Firefox and Safari.
 
 Amazon's search results are full of no-name brands you've never heard of. Amazon has its own filter against that, "Premium Brands", but you have to tick it again for every search. This extension ticks it for you.
