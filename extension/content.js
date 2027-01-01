@@ -3,7 +3,9 @@
   // after the ":" differs per site (amazon.de: p_n_g-101015887018111:207300310031), so it is
   // taken from Amazon's own sidebar link.
   const GROUP = "p_n_g-101015887018111";
-  const STORAGE_KEY = "premium-brands-last-search";
+  // Per tab: the search the user turned the filter off for, and the search just redirected.
+  const OFF_KEY = "premium-brands-off";
+  const REDIRECT_KEY = "premium-brands-redirected";
 
   const filters = (url) => (url.searchParams.get("rh") ?? "").split(",").filter(Boolean);
   const isPremium = (filter) => filter.startsWith(`${GROUP}:`);
@@ -11,15 +13,18 @@
   const hasFilter = (url) => Boolean(premiumFilter(url));
   const searchTerm = (url) => url.searchParams.get("k")?.trim().toLowerCase();
 
-  const page = new URL(location.href);
   // The manifest patterns are broader than search pages: Chrome matches them against the
   // query string too, Safari doesn't, so they can't contain a "?".
-  if (!/^(\/-\/[^/]+)?\/s\/?$/.test(page.pathname)) return;
+  const isSearchPage = (url) => url.origin === location.origin && /^(\/-\/[^/]+)?\/s\/?$/.test(url.pathname);
+
+  const page = new URL(location.href);
+  if (!isSearchPage(page)) return;
 
   let label;
 
   const showAllResults = () => {
     const url = new URL(location.href);
+    if (searchTerm(url)) sessionStorage.setItem(OFF_KEY, searchTerm(url));
     const rest = filters(url).filter((filter) => !isPremium(filter));
     if (rest.length) url.searchParams.set("rh", rest.join(","));
     else url.searchParams.delete("rh");
@@ -52,7 +57,6 @@
   const updateLabel = () => {
     const url = new URL(location.href);
     const on = hasFilter(url);
-    if (on && searchTerm(url)) sessionStorage.setItem(STORAGE_KEY, searchTerm(url));
     if (on && !label) createLabel();
     if (label) label.style.display = on ? "block" : "none";
   };
@@ -65,13 +69,25 @@
   const search = searchTerm(page);
   if (!search) return;
 
+  // The filter is on (again), so any earlier "off" no longer applies.
   if (hasFilter(page)) {
-    sessionStorage.setItem(STORAGE_KEY, search);
+    sessionStorage.removeItem(OFF_KEY);
+    sessionStorage.removeItem(REDIRECT_KEY);
     return;
   }
 
-  // Already filtered once in this tab, so the user turned it off. Also prevents redirect loops.
-  if (sessionStorage.getItem(STORAGE_KEY) === search) return;
+  // Coming straight from the filtered results of the same search: the user unticked it.
+  const previous = URL.canParse(document.referrer) ? new URL(document.referrer) : null;
+  if (previous && isSearchPage(previous) && hasFilter(previous) && searchTerm(previous) === search) {
+    sessionStorage.setItem(OFF_KEY, search);
+  }
+  if (sessionStorage.getItem(OFF_KEY) === search) return;
+
+  // Redirected already, but Amazon served the page without the filter: don't loop.
+  if (sessionStorage.getItem(REDIRECT_KEY) === search) {
+    sessionStorage.removeItem(REDIRECT_KEY);
+    return;
+  }
 
   // Only follow Amazon's own sidebar link: forcing the filter where it isn't offered
   // (books, for example) hides nearly all results.
@@ -86,7 +102,7 @@
     if (!values.size) return;
     observer.disconnect();
     if (values.size > 1) return;
-    sessionStorage.setItem(STORAGE_KEY, search);
+    sessionStorage.setItem(REDIRECT_KEY, search);
     location.replace(targets[0].href);
   };
 

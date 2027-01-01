@@ -15,7 +15,7 @@ Then load the `extension` folder in your browser as described in the [README](RE
 
 ## How it works
 
-- `extension/content.js` runs on search pages. It finds Amazon's own Premium Brands link in the sidebar and follows it, once per search and tab. It also shows the label with the off button.
+- `extension/content.js` runs on search pages. It finds Amazon's own Premium Brands link in the sidebar and follows it on every search, unless the user turned the filter off for that search in that tab (with the label's button, or by unticking it, which it notices from the referrer). It also shows the label with the off button.
 - `extension/popup.html` and `popup.js` ask for access to the Amazon sites, which Safari doesn't do by itself.
 - `safari/` is a small Mac app that wraps the files in `extension`.
 - `store/` holds the store texts and images.

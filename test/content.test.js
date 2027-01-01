@@ -18,12 +18,13 @@ const flatten = (element) => [element, ...element.children.flatMap(flatten)];
 
 // Loads one page in a tab and returns the URL it was redirected to, or null.
 // `links` are the sidebar links that appear while the page loads; an array appears all at once.
+// `from` is the page the user came from (the referrer).
 function visit(url, options) {
   return load(url, options).redirect;
 }
 
 // Same, but also returns the on-page "Show all results" button and where clicking it goes.
-function load(url, { links = [], tab = new Map() } = {}) {
+function load(url, { links = [], tab = new Map(), from = "" } = {}) {
   const redirects = [];
   let onMutation;
   let observing = false;
@@ -37,9 +38,14 @@ function load(url, { links = [], tab = new Map() } = {}) {
     URL,
     window,
     location: { href, origin, replace: (to) => redirects.push(to), assign: (to) => assigned.push(to) },
-    sessionStorage: { getItem: (k) => tab.get(k) ?? null, setItem: (k, v) => tab.set(k, v) },
+    sessionStorage: {
+      getItem: (k) => tab.get(k) ?? null,
+      setItem: (k, v) => tab.set(k, v),
+      removeItem: (k) => tab.delete(k),
+    },
     document: {
       readyState: "loading",
+      referrer: from && new URL(from, BASE).href,
       body,
       createElement: fakeElement,
       addEventListener: (_type, fn) => { onReady = fn; },
@@ -96,15 +102,44 @@ test("does not redirect an already filtered page", () => {
   assert.equal(visit(`/s?k=tv&rh=n%3A123%2C${RH}`, { links: [`/s?k=tv&rh=${RH}`] }), null);
 });
 
-test("stays off after unticking, and comes back for a new search", () => {
+test("stays off after unticking in Amazon's sidebar, and comes back for a new search", () => {
   const tab = new Map();
   const headphones = { links: [`/s?k=headphones&rh=${RH}`], tab };
   const filtered = visit("/s?k=headphones", headphones);
   assert.ok(filtered);
   assert.equal(visit(filtered, headphones), null);
-  assert.equal(visit("/s?k=headphones", headphones), null);
-  assert.equal(visit("/s?k=headphones&page=2&s=price-asc-rank", headphones), null);
+  assert.equal(visit("/s?k=Headphones", { ...headphones, from: filtered }), null);
+  const unfiltered = "/s?k=headphones&page=2&s=price-asc-rank";
+  assert.equal(visit(unfiltered, { ...headphones, from: "/s?k=headphones" }), null);
+  assert.equal(visit("/s?k=headphones", { ...headphones, from: "/dp/B000000000" }), null);
   assert.ok(visit("/s?k=tv", { links: [`/s?k=tv&rh=${RH}`], tab }));
+});
+
+test("turns on again when the same search is repeated without unticking", () => {
+  const tab = new Map();
+  const headphones = { links: [`/s?k=headphones&rh=${RH}`], tab };
+  const filtered = visit("/s?k=headphones&ref=nb_sb_noss", headphones);
+  assert.ok(filtered);
+  assert.equal(visit(filtered, { ...headphones, from: "/s?k=headphones&ref=nb_sb_noss" }), null);
+  const again = visit("/s?k=headphones&ref=nb_sb_noss", { ...headphones, from: "/dp/B000000000" });
+  assert.ok(again);
+  assert.equal(visit(again, headphones), null);
+  assert.ok(visit("/s?k=headphones&i=electronics", { ...headphones, from: "/s?k=tv" }));
+});
+
+test("does not count a filtered page of another search or site as unticking", () => {
+  const tab = new Map();
+  const options = { links: [`/s?k=tv&rh=${RH}`], tab };
+  assert.ok(visit("/s?k=tv", { ...options, from: `/s?k=phone&rh=${RH}` }));
+  assert.ok(visit("/s?k=tv", { ...options, tab: new Map(), from: `https://example.com/s?k=tv&rh=${RH}` }));
+});
+
+test("does not redirect again if Amazon drops the filter", () => {
+  const tab = new Map();
+  const options = { links: [`/s?k=tv&rh=${RH}`], tab };
+  assert.ok(visit("/s?k=tv", options));
+  assert.equal(visit("/s?k=tv", { ...options, from: "/s?k=tv" }), null);
+  assert.ok(visit("/s?k=tv", { ...options, from: "/dp/B000000000" }), "the guard only holds once");
 });
 
 test("shows the label only while the filter is on", () => {
@@ -120,6 +155,7 @@ test("the button removes only our filter, and it stays off", () => {
   button.click();
   assert.deepEqual(assigned, [`${BASE}/-/en/s?k=tv&rh=n%3A123&s=price-asc-rank`]);
   assert.equal(visit(assigned[0], { links: [`/s?k=tv&rh=${RH}`], tab }), null);
+  assert.equal(visit("/s?k=tv", { links: [`/s?k=tv&rh=${RH}`], tab, from: "/dp/B000000000" }), null);
 });
 
 test("the button drops an empty filter list", () => {
